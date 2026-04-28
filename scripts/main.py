@@ -19,13 +19,20 @@ def _load_module(module_name: str, module_path: Path) -> Any:
     spec.loader.exec_module(module)
     return module
 
-
 SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = SCRIPT_DIR.parent
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+
+# SCRIPT_DIR = Path(__file__).resolve().parent
+# PROJECT_ROOT = SCRIPT_DIR.parent
 
 config = _load_module("project_config", SCRIPT_DIR.parent / "src" / "config.py")
 sys.modules["config"] = config
 load_dotenv(config.ENV_FILE)
-PROJECT_ROOT = config.PROJECT_ROOT
+# PROJECT_ROOT = config.PROJECT_ROOT
 SRC_DIR = config.SRC_DIR
 APP_ENTRYPOINT = config.APP_ENTRYPOINT
 MODELS = config.MODELS

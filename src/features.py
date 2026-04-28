@@ -7,16 +7,12 @@ import pandas as pd
 
 
 def _validate_input(X: pd.DataFrame) -> pd.DataFrame:
-    """Validate and copy the input feature dataframe."""
+    """Validate input data and ensure the date column is usable."""
     if not isinstance(X, pd.DataFrame):
-        raise TypeError(
-            "build_features expects a pandas.DataFrame as input."
-        )
+        raise TypeError("encode_dates expects a pandas.DataFrame as input.")
 
     if "date" not in X.columns:
-        raise ValueError(
-            "Input dataframe must contain a 'date' column."
-        )
+        raise ValueError("Input dataframe must contain a 'date' column.")
 
     X = X.copy()
     X["date"] = pd.to_datetime(X["date"], errors="coerce")
@@ -29,32 +25,17 @@ def _validate_input(X: pd.DataFrame) -> pd.DataFrame:
     return X
 
 
-def build_features(X: pd.DataFrame) -> pd.DataFrame:
-    """Create model-ready features from the raw dataframe.
+def encode_dates(X: pd.DataFrame) -> pd.DataFrame:
+    """Create calendar and cyclical features from the date column.
 
-    Parameters
-    ----------
-    X:
-        Raw feature dataframe. Must contain a ``date`` column.
-
-    Returns
-    -------
-    pd.DataFrame
-        A new dataframe containing engineered features.
-
-    Notes
-    -----
-    This function:
-    - extracts calendar-based features from ``date``
-    - encodes cyclical time information with sine/cosine transforms
-    - preserves any existing non-date columns
-    - drops the original ``date`` column at the end
+    This function is designed to be used inside a scikit-learn
+    FunctionTransformer and must live in a stable Python module so that
+    joblib/pickle can reload it later.
     """
     X = _validate_input(X)
 
     features = X.copy()
 
-    # Calendar features
     features["year"] = features["date"].dt.year
     features["month"] = features["date"].dt.month
     features["day"] = features["date"].dt.day
@@ -62,10 +43,8 @@ def build_features(X: pd.DataFrame) -> pd.DataFrame:
     features["day_of_week"] = features["date"].dt.dayofweek
     features["week_of_year"] = features["date"].dt.isocalendar().week.astype(int)
 
-    # Binary calendar flags
     features["is_weekend"] = (features["day_of_week"] >= 5).astype(int)
 
-    # Cyclical encoding for periodic features
     features["hour_sin"] = np.sin(2 * np.pi * features["hour"] / 24)
     features["hour_cos"] = np.cos(2 * np.pi * features["hour"] / 24)
 
@@ -75,7 +54,9 @@ def build_features(X: pd.DataFrame) -> pd.DataFrame:
     features["day_of_week_sin"] = np.sin(2 * np.pi * features["day_of_week"] / 7)
     features["day_of_week_cos"] = np.cos(2 * np.pi * features["day_of_week"] / 7)
 
-    # Drop raw datetime column once derived features are created
-    features = features.drop(columns=["date"])
+    return features.drop(columns=["date"])
 
-    return features
+
+def build_features(X: pd.DataFrame) -> pd.DataFrame:
+    """Alias kept for readability in the rest of the project."""
+    return encode_dates(X)

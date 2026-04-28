@@ -163,11 +163,11 @@ def _display_saved_plots() -> None:
         format_func=lambda path: path.name,
     )
 
-    st.image(str(selected_plot), caption=selected_plot.name, use_container_width=True)
+    st.image(str(selected_plot), caption=selected_plot.name)
 
     with st.expander("Afficher toutes les visualisations"):
         for plot_file in plot_files:
-            st.image(str(plot_file), caption=plot_file.name, use_container_width=True)
+            st.image(str(plot_file), caption=plot_file.name)
 
 
 def _display_methodology() -> None:

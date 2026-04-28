@@ -1,6 +1,7 @@
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).parent.parent
+# PROJECT_ROOT = Path(__file__).parent.parent
+PROJECT_ROOT = Path("/Users/thom/bike_counters_")
 SRC_DIR = PROJECT_ROOT / "src"
 DATA_DIR = PROJECT_ROOT / "data"
 LOGS_DIR = PROJECT_ROOT / "logs"
@@ -35,10 +36,10 @@ STREAMLIT_PORT = 8501
 MODELS = {
     "ridge_pipeline": {
         "name": "Ridge Pipeline",
-        "path": "models/ridge_pipeline.joblib",
+        "path": MODELS_DIR/"ridge_pipeline.joblib",
     },
-    "random_forest_pipeline": {
-        "name": "Random Forest Pipeline",
-        "path": "models/random_forest_pipeline.joblib",
+    "linreg_pipeline": {
+        "name": "Linear Regression Pipeline",
+        "path": MODELS_DIR/"linreg_pipeline.joblib",
     },
 }

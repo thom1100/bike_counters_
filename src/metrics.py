@@ -30,7 +30,7 @@ def compute_metrics(y_true: Any, y_pred: Any) -> dict[str, float]:
             f"Got {y_true_array.shape} and {y_pred_array.shape}."
         )
 
-    rmse = mean_squared_error(y_true_array, y_pred_array, squared=False)
+    rmse = mean_squared_error(y_true_array, y_pred_array)
     mae = mean_absolute_error(y_true_array, y_pred_array)
     r2 = r2_score(y_true_array, y_pred_array)
 
